@@ -50,7 +50,7 @@ with sync_playwright() as p:
     shot(m, '03_author_edit_form.png')
 
     # perform the real edit
-    m.fill('#id_title', '关于"先做完"这件事，我的一点歪理（已修订）')
+    m.fill('#id_title', '有些清楚，是做出来的（已修订）')
     m.click('.post-form button[type=submit]')
     m.wait_for_load_state('networkidle')
     time.sleep(1)
