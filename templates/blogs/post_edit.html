@@ -1,0 +1,26 @@
+{% extends 'blogs/base.html' %}
+{% block title %}{% if mode == 'new' %}写文章{% else %}编辑文章{% endif %} · 贺元的博客{% endblock %}
+{% block content %}
+
+<section class="form-page">
+  <a href="{% url 'home' %}" class="back-link">← 返回列表</a>
+  <p class="form-eyebrow">{% if mode == 'new' %}NEW POST{% else %}EDIT POST{% endif %}</p>
+  <h1 class="form-title">{% if mode == 'new' %}写一篇新文章{% else %}编辑文章{% endif %}</h1>
+
+  <form method="post" class="post-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if mode == 'new' %}发布文章{% else %}保存修改{% endif %}</button>
+      <a href="{% url 'home' %}" class="btn btn-ghost">取消</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

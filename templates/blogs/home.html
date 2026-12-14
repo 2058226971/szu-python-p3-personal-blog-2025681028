@@ -1,0 +1,49 @@
+{% extends 'blogs/base.html' %}
+{% block title %}贺元的博客 · 首页{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-avatar">贺</div>
+  <div class="hero-body">
+    <p class="hero-eyebrow">你好，我是</p>
+    <h1 class="hero-name">郑贺元 <span class="hero-handle">/ 贺元</span></h1>
+    <p class="hero-bio">
+      深圳大学人工智能学院人工智能专业大二学生。这里是我的一点自留地——
+      写技术，写校园，写一些没那么有用但很想记下来的碎念。
+      关于人工智能、代码，以及一个普通大学生的日常观察。
+    </p>
+    <div class="hero-meta">
+      <span>人工智能 · 编程 · 生活杂谈</span>
+      <span class="dot"></span>
+      <span>Shenzhen University</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>全部文章</h2>
+  <span class="section-count">{{ posts|length }} 篇</span>
+</div>
+
+<section class="post-list">
+  {% for post in posts %}
+  <article class="post-card">
+    <div class="post-card-date">
+      <span class="day">{{ post.date_added|date:"d" }}</span>
+      <span class="month">{{ post.date_added|date:"Y.m" }}</span>
+    </div>
+    <div class="post-card-body">
+      <a href="{% url 'post_detail' post.id %}" class="post-card-title">{{ post.title }}</a>
+      <p class="post-card-excerpt">{{ post.text|truncatechars:110 }}</p>
+      <div class="post-card-foot">
+        <span class="author-chip">{{ post.owner.username }}</span>
+        <span class="read-more">阅读全文 →</span>
+      </div>
+    </div>
+  </article>
+  {% empty %}
+  <p class="empty">还没有文章。</p>
+  {% endfor %}
+</section>
+
+{% endblock %}

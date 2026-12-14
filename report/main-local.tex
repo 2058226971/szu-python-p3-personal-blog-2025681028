@@ -1,0 +1,392 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+%  Produced by: Chao Fan and Kewei Ou, AI School of SZU
+%  本报告基于该模板填写，使用 XeLaTeX 编译
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}
+\setCJKsansfont{Noto Sans SC}
+
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{enumitem}
+
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codeframe}{gray}{0.85}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+}
+
+\fancyhf{}
+\fancyhead[C]{}
+\fancyhead[R]{}
+\pagestyle{plain}
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{个人博客 Web 开发}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{郑贺元}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681028}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月12日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月14日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文
+% ============================================================
+
+\section{实验目标}
+
+本实验要求使用 Python 的 Django Web 框架，从零搭建一个可用的个人博客网站。
+通过该实验，达到以下目标：
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 掌握 Django 项目与应用的分层结构，理解模型（Model）、视图（View）、模板（Template）之间的关系；
+  \item 使用 ORM 定义文章数据模型 \texttt{BlogPost}，实现数据的持久化存储；
+  \item 设计并实现两个独立表单：新建文章（New post）与编辑文章（Edit post）；
+  \item 实现用户认证与基于作者的访问控制，使访客只能阅读，登录用户只能发布和修改自己的文章；
+  \item 使用两个账号与一个未登录的浏览器会话，完整演示权限规则，并保留可核验的运行证据；
+  \item 将源码托管至 GitHub 仓库并撰写实验报告，形成规范的工程交付。
+\end{enumerate}
+
+\section{方案概述}
+
+整体方案采用 Django 的 MTV 架构。浏览器请求经 URL 路由进入视图层，视图层调用 ORM 读写 SQLite 数据库，
+再将结果交给模板渲染为 HTML 页面。系统分为三组核心功能：
+
+\begin{enumerate}[label=\textbf{要点 \arabic*：}]
+  \item \textbf{公开首页}：任何访客无需登录即可看到作者自我介绍与按日期倒序排列的全部文章，点击标题进入详情页阅读正文。
+  \item \textbf{文章管理}：登录用户可通过 \texttt{New post} 表单发布文章，作者本人的文章自动关联 \texttt{owner} 字段；通过 \texttt{Edit post} 表单加载已有内容并原地更新。
+  \item \textbf{权限控制}：编辑视图在处理表单之前，先比较当前登录用户与文章作者；不一致时直接返回 HTTP 403，拒绝一切修改。
+\end{enumerate}
+
+系统架构与页面流程如图~\ref{fig:arch} 所示。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figs/00_architecture.png}
+    \caption{系统架构与页面流程}
+    \label{fig:arch}
+\end{figure}
+
+\section{实现细节}
+
+\subsection{项目结构}
+
+创建 Django 项目 \texttt{Blog}，并在其中创建应用 \texttt{blogs}。每篇文章保存为一条 \texttt{BlogPost} 记录。
+项目主要目录结构如下：
+
+\begin{lstlisting}
+Blog/
+|- manage.py
+|- Blog/
+|   |- settings.py      # 项目配置
+|   `- urls.py          # 根路由
+|- blogs/
+|   |- models.py        # BlogPost 数据模型
+|   |- forms.py         # NewPostForm / EditPostForm
+|   |- views.py         # 首页/详情/新建/编辑/登录/退出
+|   |- urls.py          # 应用路由
+|   `- tests.py         # 自动化测试
+|- templates/blogs/     # 页面模板
+|- static/css/          # 样式
+`- evidence/            # 运行证据截图
+\end{lstlisting}
+
+\subsection{数据模型}
+
+\texttt{BlogPost} 包含四个字段，结构如图~\ref{fig:model} 所示。
+\texttt{owner} 为外键，指向 Django 内置 \texttt{User} 模型，用于标识文章作者。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figs/00_model.png}
+    \caption{BlogPost 数据模型}
+    \label{fig:model}
+\end{figure}
+
+\begin{lstlisting}
+from django.contrib.auth.models import User
+from django.db import models
+
+class BlogPost(models.Model):
+    title = models.CharField(max_length=200)
+    text = models.TextField()
+    date_added = models.DateTimeField(auto_now_add=True)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ['-date_added']
+\end{lstlisting}
+
+\subsection{两个独立表单}
+
+新建与编辑使用两个独立的 \texttt{ModelForm}，均只包含 \texttt{title} 与 \texttt{text} 两个可编辑字段，
+作者字段由后端指定，避免被用户伪造。
+
+\begin{lstlisting}
+class NewPostForm(forms.ModelForm):
+    class Meta:
+        model = BlogPost
+        fields = ['title', 'text']
+
+class EditPostForm(forms.ModelForm):
+    class Meta:
+        model = BlogPost
+        fields = ['title', 'text']
+\end{lstlisting}
+
+\subsection{发布与编辑视图}
+
+发布文章时，通过 \texttt{commit=False} 暂存表单数据，将 \texttt{owner} 设置为当前登录用户后再保存。
+编辑视图先校验作者身份，校验不通过直接返回 403；通过后才加载原内容并处理表单更新。
+
+\begin{lstlisting}
+@login_required
+def post_new(request):
+    if request.method == 'POST':
+        form = NewPostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.owner = request.user
+            post.save()
+            return redirect('post_detail', post_id=post.id)
+    else:
+        form = NewPostForm()
+    return render(request, 'blogs/post_edit.html', {'form': form, 'mode': 'new'})
+
+@login_required
+def post_edit(request, post_id):
+    post = get_object_or_404(BlogPost, id=post_id)
+    if request.user != post.owner:
+        return render(request, 'blogs/forbidden.html',
+                      {'post': post}, status=403)
+    if request.method == 'POST':
+        form = EditPostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            return redirect('post_detail', post_id=post.id)
+    else:
+        form = EditPostForm(instance=post)
+    return render(request, 'blogs/post_edit.html',
+                  {'form': form, 'mode': 'edit', 'post': post})
+\end{lstlisting}
+
+\subsection{前端页面}
+
+首页顶部为作者自我介绍区域，下方按日期倒序列出全部文章卡片，每张卡片显示日期、标题、摘要与作者。
+文章详情页提供正文与作者本人才可见的编辑入口。整体采用衬线字体与暖色点缀的杂志式排版，
+并适配移动端屏幕。登录页与 403 页同样沿用统一视觉风格。
+
+\section{实验结果}
+
+\subsection{权限规则验证}
+
+使用两个账号（\texttt{Mina}、\texttt{Kai}）和一个未登录的浏览器会话，逐条验证作业要求的访问规则，
+结果汇总于表~\ref{tab:rules}。
+
+\begin{table}[H]
+\centering
+\caption{权限规则验证结果}
+\label{tab:rules}
+\begin{tabular}{p{2.6cm}p{5.2cm}p{5.2cm}}
+\hline
+\textbf{身份} & \textbf{尝试的操作} & \textbf{实际结果} \\
+\hline
+游客 & 打开首页并阅读文章 & 全部文章公开可读，符合预期 \\
+游客 & 尝试新建或编辑文章 & 被重定向至登录页，要求先登录 \\
+Mina（已登录） & 发布文章，随后修改自己的标题 & 修改成功保存，详情页显示新标题 \\
+Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{运行截图证据}
+
+图~\ref{fig:home} 为未登录访客看到的公开首页，可见作者自我介绍与两篇带日期的文章。
+文章标题与日期均正常显示，正文入口清晰，满足"无需登录即可认识作者并阅读全部文章"的要求。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/01_public_homepage.png}
+    \caption{公开首页：自我介绍与按日期排列的文章列表}
+    \label{fig:home}
+\end{figure}
+
+图~\ref{fig:login} 为未登录访客直接访问编辑地址时，系统自动跳转到的登录页面，
+说明未认证用户无法进入编辑流程。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/02_guest_redirect_login.png}
+    \caption{游客访问编辑页被重定向到登录页}
+    \label{fig:login}
+\end{figure}
+
+图~\ref{fig:form} 为作者 Mina 打开编辑表单的情况，标题与正文已正确加载为原文内容，
+确认编辑表单能够带回既有数据。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/03_author_edit_form.png}
+    \caption{作者编辑表单：自动加载已有标题与正文}
+    \label{fig:form}
+\end{figure}
+
+图~\ref{fig:saved} 为作者完成修改并提交后的详情页，页面顶部出现"修改已保存"提示，
+标题已更新为"写在开学第三周（已修订）"。刷新后标题依然保持，说明修改已写入数据库并持久化。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/04_author_saved_edit.png}
+    \caption{作者保存修改后的文章详情页}
+    \label{fig:saved}
+\end{figure}
+
+图~\ref{fig:forbidden} 为另一账号 Kai 登录后尝试编辑同一篇文章的结果。
+系统返回 403 页面，明确提示当前账号不是作者，操作被拒绝，文章标题保持不变。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/05_other_account_forbidden.png}
+    \caption{非作者账号尝试编辑：403 拒绝访问}
+    \label{fig:forbidden}
+\end{figure}
+
+\subsection{自动化测试}
+
+除手工演示外，还编写了 11 个自动化测试用例，覆盖模型字段持久化、表单校验、
+游客只读、游客被拦截、作者可发布与编辑、非作者被拒绝 403、登录成功与失败等场景。
+全部 11 个测试通过，验证了实现的正确性。
+
+\section{讨论与总结}
+
+本实验完整实现了个人博客的公开阅读、文章发布、文章编辑与权限隔离四项核心功能。
+实现中有三点值得总结：
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{作者字段由后端绑定}。新建表单只暴露标题与正文，\texttt{owner} 由视图层根据 \texttt{request.user} 赋值，避免前端伪造作者。
+  \item \textbf{权限校验前置到表单处理之前}。编辑视图在任何表单处理之前先校验作者身份，从根本上杜绝非作者通过构造 POST 请求绕过限制的可能。
+  \item \textbf{界面与工程规范并重}。除功能实现外，还统一了页面视觉风格，编写 README 说明本地运行方式，并补充自动化测试与真实截图证据，使项目可运行、可核验、可维护。
+\end{enumerate}
+
+不足之处在于：目前权限仅区分"作者/非作者"，尚未引入更细粒度的角色体系；
+数据库使用开发环境的 SQLite，若部署到生产环境需更换为更稳健的数据库并关闭调试模式。
+后续可在此基础上增加文章分类、评论与管理后台等功能。
+
+\section{个人贡献说明}
+
+本项目由本人独立完成，贡献包括：需求分析与功能拆解、Django 项目与应用搭建、
+\texttt{BlogPost} 模型与迁移设计、两个表单及全部视图的实现、访问控制逻辑、
+前端页面与样式设计、自动化测试编写、真实运行演示与截图采集、GitHub 仓库整理，
+以及本实验报告的撰写。
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+\newpage
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}

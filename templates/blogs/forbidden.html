@@ -1,0 +1,17 @@
+{% extends 'blogs/base.html' %}
+{% block title %}无权访问 · 贺元的博客{% endblock %}
+{% block content %}
+
+<section class="auth-page">
+  <div class="auth-card forbidden-card">
+    <div class="forbidden-code">403</div>
+    <h1 class="form-title">无权修改这篇文章</h1>
+    <p class="auth-hint">
+      只有文章的作者可以编辑。当前账号 <strong>{{ user.username }}</strong>
+      不是「{{ post.title }}」的作者，操作已被拒绝。
+    </p>
+    <a href="{% url 'home' %}" class="btn btn-primary btn-block">返回首页</a>
+  </div>
+</section>
+
+{% endblock %}

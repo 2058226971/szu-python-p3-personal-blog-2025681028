@@ -1,0 +1,22 @@
+{% extends 'blogs/base.html' %}
+{% block title %}{{ post.title }} · 贺元的博客{% endblock %}
+{% block content %}
+
+<article class="article">
+  <a href="{% url 'home' %}" class="back-link">← 返回列表</a>
+  <header class="article-head">
+    <p class="article-date">{{ post.date_added|date:"Y 年 m 月 d 日 · H:i" }}</p>
+    <h1 class="article-title">{{ post.title }}</h1>
+    <p class="article-byline">文 / {{ post.owner.username }}</p>
+  </header>
+  <div class="article-rule"></div>
+  <div class="article-body">{{ post.text|linebreaks }}</div>
+
+  {% if user == post.owner %}
+  <div class="article-actions">
+    <a href="{% url 'post_edit' post.id %}" class="btn btn-primary">编辑这篇文章</a>
+  </div>
+  {% endif %}
+</article>
+
+{% endblock %}
