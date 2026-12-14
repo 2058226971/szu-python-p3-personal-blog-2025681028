@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EditPostForm, NewPostForm
@@ -61,6 +62,19 @@ def user_login(request):
             return redirect(request.GET.get('next') or 'home')
         messages.error(request, '用户名或密码错误。')
     return render(request, 'blogs/login.html')
+
+
+def user_register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f'注册成功，欢迎 {user.username}。')
+            return redirect('home')
+    else:
+        form = UserCreationForm()
+    return render(request, 'blogs/register.html', {'form': form})
 
 
 def user_logout(request):

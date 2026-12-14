@@ -86,3 +86,14 @@ class AccessRuleTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         resp = self.client.post(reverse('login'), {'username': 'Mina', 'password': 'wrong'})
         self.assertEqual(resp.status_code, 200)
+
+    def test_register_page(self):
+        self.assertEqual(self.client.get(reverse('register')).status_code, 200)
+
+    def test_register_creates_user_and_logs_in(self):
+        resp = self.client.post(reverse('register'), {
+            'username': 'newuser', 'password1': 'Str0ngPass!x', 'password2': 'Str0ngPass!x',
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(User.objects.filter(username='newuser').exists())
+        self.assertEqual(int(self.client.session['_auth_user_id']), User.objects.get(username='newuser').id)

@@ -9,7 +9,7 @@ Python 程序设计课程项目三：基于 Django 的个人博客网站。
 - 发布文章：登录用户通过 New post 表单发布，作者自动绑定当前用户
 - 编辑文章：作者可加载并修改自己的文章
 - 权限控制：游客只读，登录用户只能改自己的文章，非作者修改返回 403
-- 用户认证：登录 / 退出
+- 用户认证：注册 / 登录 / 退出（注册后自动登录）
 
 ## 本地运行
 
@@ -31,13 +31,15 @@ python manage.py runserver
 | Kai  | BlogDemo@2026 | 另一账号，尝试编辑 Mina 的文章会被拒绝 |
 | admin | AdminBlog@2026 | 超级用户，可进入 Django 后台 |
 
+注册入口：`/register/`，任何访客可自助创建账号。
+
 ## 运行测试
 
 ```bash
 python manage.py test blogs
 ```
 
-11 个自动化测试覆盖模型、表单、权限规则与登录流程，全部通过。
+13 个自动化测试覆盖模型、表单、注册与登录、权限规则，全部通过。
 
 ## 目录结构
 
@@ -50,6 +52,7 @@ evidence/        真实浏览器采集的运行截图
 report/          实验报告 LaTeX 源码与 PDF
 seed_data.py     演示数据初始化脚本
 capture_evidence.py  截图采集脚本
+update_posts.py      文章风格更新脚本
 make_figures.py  架构图生成脚本
 ```
 

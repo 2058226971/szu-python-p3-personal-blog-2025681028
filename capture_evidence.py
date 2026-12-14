@@ -22,6 +22,11 @@ with sync_playwright() as p:
     time.sleep(2)
     shot(g, '01_public_homepage.png')
 
+    # Register page
+    g.goto(BASE + '/register/', wait_until='networkidle')
+    time.sleep(1)
+    shot(g, '06_register.png')
+
     # Guest tries to edit -> redirected to login
     g.goto(BASE + '/post/1/edit/', wait_until='networkidle')
     time.sleep(1)
@@ -45,7 +50,7 @@ with sync_playwright() as p:
     shot(m, '03_author_edit_form.png')
 
     # perform the real edit
-    m.fill('#id_title', '写在开学第三周（已修订）')
+    m.fill('#id_title', '关于"先做完"这件事，我的一点歪理（已修订）')
     m.click('.post-form button[type=submit]')
     m.wait_for_load_state('networkidle')
     time.sleep(1)

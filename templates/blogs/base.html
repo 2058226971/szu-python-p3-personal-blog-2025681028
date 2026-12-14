@@ -23,7 +23,8 @@
             <button type="submit" class="nav-logout">退出</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}" class="nav-write">登录</a>
+          <a href="{% url 'login' %}">登录</a>
+          <a href="{% url 'register' %}" class="nav-write">注册</a>
         {% endif %}
       </nav>
     </div>

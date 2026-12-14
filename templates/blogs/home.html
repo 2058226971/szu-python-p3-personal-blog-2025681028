@@ -27,20 +27,20 @@
 
 <section class="post-list">
   {% for post in posts %}
-  <article class="post-card">
+  <a href="{% url 'post_detail' post.id %}" class="post-card">
     <div class="post-card-date">
       <span class="day">{{ post.date_added|date:"d" }}</span>
       <span class="month">{{ post.date_added|date:"Y.m" }}</span>
     </div>
     <div class="post-card-body">
-      <a href="{% url 'post_detail' post.id %}" class="post-card-title">{{ post.title }}</a>
+      <span class="post-card-title">{{ post.title }}</span>
       <p class="post-card-excerpt">{{ post.text|truncatechars:110 }}</p>
       <div class="post-card-foot">
         <span class="author-chip">{{ post.owner.username }}</span>
         <span class="read-more">阅读全文 →</span>
       </div>
     </div>
-  </article>
+  </a>
   {% empty %}
   <p class="empty">还没有文章。</p>
   {% endfor %}

@@ -1,0 +1,27 @@
+{% extends 'blogs/base.html' %}
+{% block title %}注册 · 贺元的博客{% endblock %}
+{% block content %}
+
+<section class="auth-page">
+  <div class="auth-card">
+    <p class="form-eyebrow">JOIN US</p>
+    <h1 class="form-title">创建账号</h1>
+    <p class="auth-hint">注册后即可发布文章、编辑自己的文章。</p>
+    <form method="post" class="post-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block">注册</button>
+    </form>
+    <p class="auth-hint" style="margin:20px 0 0;text-align:center;">
+      已有账号？<a href="{% url 'login' %}" style="color:var(--accent);">去登录</a>
+    </p>
+  </div>
+</section>
+
+{% endblock %}
