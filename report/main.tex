@@ -4,7 +4,7 @@
 %  本报告基于该模板填写，使用 XeLaTeX 编译
 % ============================================================
 
-\documentclass[a4paper,12pt]{article}
+\documentclass[a4paper,11pt]{article}
 
 \usepackage{fontspec}
 \usepackage{xeCJK}
@@ -12,7 +12,7 @@
 \setCJKsansfont{Noto Sans CJK SC}
 
 \usepackage{geometry}
-\geometry{left=1in, right=1in, top=1in, bottom=1in}
+\geometry{left=0.72in, right=0.72in, top=0.72in, bottom=0.72in}
 
 \usepackage{longtable}
 \usepackage{graphicx}
@@ -24,11 +24,13 @@
 \usepackage{listings}
 \usepackage{color}
 \usepackage{enumitem}
+\usepackage{setspace}
+\setstretch{1.08}
 
 \definecolor{codebg}{gray}{0.96}
 \definecolor{codeframe}{gray}{0.85}
 \lstset{
-  basicstyle=\ttfamily\footnotesize,
+  basicstyle=\ttfamily\scriptsize,
   backgroundcolor=\color{codebg},
   frame=single,
   rulecolor=\color{codeframe},
@@ -50,7 +52,7 @@
 % ============================================================
 \begin{titlepage}
     \centering
-    \vspace*{2cm}
+    \vspace*{1cm}
     \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
 
     {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
@@ -80,7 +82,7 @@
 \underline{\makebox[8cm][c]{2026年12月14日}}}\\[1.5cm]
 
     \vfill
-    \Large{\textbf{教务处制}}
+    \large{\textbf{教务处制}}
 \end{titlepage}
 
 \newpage
@@ -118,7 +120,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\linewidth]{figs/00_architecture.png}
+    \includegraphics[width=0.86\linewidth]{figs/00_architecture.png}
     \caption{系统架构与页面流程}
     \label{fig:arch}
 \end{figure}
@@ -154,7 +156,7 @@ Blog/
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\linewidth]{figs/00_model.png}
+    \includegraphics[width=0.66\linewidth]{figs/00_model.png}
     \caption{BlogPost 数据模型}
     \label{fig:model}
 \end{figure}
@@ -263,7 +265,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/01_public_homepage.png}
+    \includegraphics[width=0.72\linewidth]{figs/01_public_homepage.png}
     \caption{公开首页：自我介绍与按日期排列的文章列表}
     \label{fig:home}
 \end{figure}
@@ -272,7 +274,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/06_register.png}
+    \includegraphics[width=0.72\linewidth]{figs/06_register.png}
     \caption{注册页面}
     \label{fig:register}
 \end{figure}
@@ -282,7 +284,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/02_guest_redirect_login.png}
+    \includegraphics[width=0.72\linewidth]{figs/02_guest_redirect_login.png}
     \caption{游客访问编辑页被重定向到登录页}
     \label{fig:login}
 \end{figure}
@@ -292,7 +294,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/03_author_edit_form.png}
+    \includegraphics[width=0.72\linewidth]{figs/03_author_edit_form.png}
     \caption{作者编辑表单：自动加载已有标题与正文}
     \label{fig:form}
 \end{figure}
@@ -302,7 +304,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/04_author_saved_edit.png}
+    \includegraphics[width=0.72\linewidth]{figs/04_author_saved_edit.png}
     \caption{作者保存修改后的文章详情页}
     \label{fig:saved}
 \end{figure}
@@ -312,7 +314,7 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{figs/05_other_account_forbidden.png}
+    \includegraphics[width=0.72\linewidth]{figs/05_other_account_forbidden.png}
     \caption{非作者账号尝试编辑：403 拒绝访问}
     \label{fig:forbidden}
 \end{figure}
@@ -359,13 +361,13 @@ Kai（已登录） & 尝试修改 Mina 的文章 & 返回 403，修改被拒绝 
 \vspace{1cm}
 
 \noindent \textbf{指导教师批阅意见：}
-\vspace{6cm}
+\vspace{3.5cm}
 \hfill
 
 \vspace{1cm}
 
 \noindent \textbf{成绩评定：}
-\vspace{2cm}
+\vspace{1.2cm}
 \hfill
 
 \vspace{1cm}
