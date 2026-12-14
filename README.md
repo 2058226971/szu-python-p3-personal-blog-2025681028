@@ -16,12 +16,16 @@ Python 程序设计课程项目三：基于 Django 的个人博客网站。
 ```bash
 pip install -r requirements.txt
 python manage.py migrate
+python seed_data.py          # 初始化演示账号与两篇初始文章
 python manage.py runserver
 ```
 
 浏览器打开 http://127.0.0.1:8000/
 
-后台管理地址：http://127.0.0.1:8000/admin/
+后台管理地址：http://127.0.0.1:8000/admin/（用 admin 账号登录，可在后台新增文章）
+
+`seed_data.py` 会创建三个账号（Mina / Kai / admin）与两篇初始文章。重复运行不会重复建数据。
+若想完全按纸面要求用超级用户在后台建文章：登录 admin 后台后，在 Blogs → Blog posts 处新增即可。
 
 ## 演示账号
 
